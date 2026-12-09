@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARKCA Campaign Mail Drafter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical office tool, calm and quick, ARKCA's own green.
+   IDEA: a mail-merge desk — brief on the left, the real email sheet on the right.
+   PICTURE: the live email itself, white sheet with the fixed ARKCA footer and banner.
+   COLOUR and TYPE: ARKCA leaf green #5aa832, deep forest #17321f, white; Poppins titles + Inter.
+   LAYOUT: two columns above 960px (composer 40%, email 60%), stacked below. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f1,#0f1a13);--panel:light-dark(#ffffff,#16241b);--ink:light-dark(#14231a,#e7efe8);--mute:light-dark(#5a6b60,#9fb2a5);--line:light-dark(#dbe4dc,#2a3d30);--green:#5aa832;--deep:light-dark(#17321f,#cfe8c0);--btn:light-dark(#17321f,#5aa832);--btnInk:light-dark(#fff,#0f1a13);--soft:light-dark(#e8f3e0,#1f3324)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Poppins,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#17321f;color:#fff;padding:18px max(4vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,3vw,30px)}
+.top p{margin:0;color:#bfe0ad;font-size:14px}
+.mark{width:40px;height:40px;border-radius:10px;background:#5aa832;display:grid;place-items:center;font:600 17px Poppins,sans-serif;color:#17321f;flex:none}
+.wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:20px;padding:20px max(3vw,14px) 40px;max-width:1500px;margin:0 auto;align-items:start}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card+.card{margin-top:16px}
+h2{font-size:18px;margin-bottom:10px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+textarea,input,select{width:100%;border:1px solid var(--line);background:light-dark(#fbfdfa,#0f1a13);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:150px;line-height:1.5}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.chip:hover{border-color:var(--green)}
+.btn{background:var(--btn);color:var(--btnInk);border:0;border-radius:10px;padding:12px 18px;font-weight:600;min-height:46px}
+.btn[disabled]{opacity:.55;cursor:progress}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:500}
+.ghost:hover{border-color:var(--green)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.status{font-size:14px;color:var(--mute)}
+.status.err{color:light-dark(#b42318,#ff8a80)}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;min-height:44px}
+.hist small{color:var(--mute);display:block}
+</style>
+
+<header class="top">
+  <div class="mark">AC</div>
+  <div><h1>Campaign Mail Drafter</h1><p>ARKCA Corporate Solutions Pvt Ltd · describe the mail, the footer stays fixed</p></div>
+</header>
+
+<main class="wrap">
+<section>
+  <div class="card">
+    <h2>Describe the mail</h2>
+    <div class="chips" id="presets"></div>
+    <label for="brief">What should this campaign say?</label>
+    <textarea id="brief" placeholder="e.g. Announce that EPR Credit Transfer for FY 2026–27 is live and we have E-Waste EPR credits available at competitive rates. Remind them quarterly data submission is underway."></textarea>
+    <div class="row">
+      <div><label for="greet">Greeting</label>
+        <select id="greet"><option>Hi,</option><option>Dear Sir/Madam,</option><option>Greetings from ARKCA,</option><option value="">No greeting</option></select></div>
+      <div><label for="tone">Tone</label>
+        <select id="tone"><option value="">As I described</option><option>Professional and warm</option><option>Urgent / deadline-driven</option><option>Promotional and punchy</option><option>Formal announcement</option></select></div>
+      <div><label for="len">Length</label>
+        <select id="len"><option value="" selected>As I described</option><option value="short">Short (5–8 lines)</option><option value="medium">Medium</option><option value="detailed">Detailed</option></select></div>
+      <div><label for="brand">Sender name in body</label>
+        <select id="brand"><option>ARKCA Corporate Solutions</option><option>ARKCA Recycler</option><option>ARKCA</option></select></div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="gen">Draft the mail</button>
+      <button class="ghost" id="remake" hidden title="Same points from your description, written a different way">↻ Remake</button>
+      <span class="status" id="st" role="status"></span>
+    </div>
+  </div>
+
+  <div class="card" id="refineCard" hidden>
+    <h2>Refine this draft</h2>
+    <div class="chips" id="quick"></div>
+    <label for="ref">Or tell Claude what to change</label>
+    <input id="ref" placeholder="e.g. add a line about BIS certification, make the CTA stronger">
+    <div class="actions"><button class="btn" id="refBtn">Apply change</button></div>
+  </div>
+
+  <div class="card">
+    <details id="setBox">
+      <summary>Footer settings (kept the same on every mail)</summary>
+      <div class="row">
+        <div><label for="s_phone">Call number</label><input id="s_phone"></div>
+        <div><label for="s_mail">Mail addresses</label><input id="s_mail"></div>
+        <div><label for="s_web">Website</label><input id="s_web"></div>
+      </div>
+      <label for="s_banner">Hosted banner image URL (https)</label>
+      <input id="s_banner" placeholder="https://… (the banner as uploaded in your mail platform)">
+      <p class="hint">Leave blank to use this app's own banner (/banner.jpg). Paste another https link only if you host the banner elsewhere.</p>
+      <div class="row" id="socialFields"></div>
+      <p class="hint">Social and community links stay plain text until you paste an https link.</p>
+      <label for="s_key">Access password (if set on the server)</label><input id="s_key" type="password" autocomplete="current-password">
+      <div class="actions"><button class="ghost" id="resetSet">Restore defaults</button></div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Recent drafts</h2>
+    <ul class="hist" id="hist"></ul>
+  </div>
+</section>
+
+<style>
+.prev{position:sticky;top:12px}
+@media(max-width:960px){.prev{position:static}}
+.meta{display:grid;gap:8px;margin-bottom:12px}
+.meta input{font-weight:600}
+.sheet{background:#fff;color:#000;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 230px);min-height:420px}
+@media(max-width:960px){.sheet{max-height:none}}
+.sheet .mail{font:14px/1.5 'Times New Roman',Times,serif;padding:18px 16px;max-width:900px}
+#body{outline:none;min-height:160px;border-radius:6px;padding:4px}
+#body:focus{box-shadow:0 0 0 2px #cfe8c0}
+#body p{margin:0 0 10px}
+#body:empty::before{content:"Your drafted body appears here. You can also type straight into it.";color:#8a948d}
+.foot{margin-top:6px}
+.foot p{margin:0;font-family:'Times New Roman',serif;font-size:14px}
+.foot a{color:#0000ee}
+.foot img{display:block;max-width:100%;height:auto;margin-top:10px}
+.lock{font-size:12px;color:#6b776e;border-top:1px dashed #cfd8d1;margin:14px 0 8px;padding-top:6px}
+</style>
+<section class="prev">
+  <div class="card">
+    <div class="meta">
+      <label for="subj" style="margin:0">Subject</label><input id="subj" placeholder="Subject line">
+      <label for="pre" style="margin:0">Preheader (inbox preview text)</label><input id="pre" placeholder="Short preview line">
+    </div>
+    <div class="sheet"><div class="mail">
+      <div id="body" contenteditable="true" spellcheck="true"></div>
+      <div class="lock">Fixed ARKCA footer</div>
+      <div class="foot" id="foot"></div>
+    </div></div>
+    <div class="actions">
+      <button class="btn" id="cpHtml">Copy email HTML</button>
+      <button class="ghost" id="cpRich">Copy for Gmail/Outlook</button>
+      <button class="ghost" id="cpSubj">Copy subject</button>
+      <button class="ghost" id="dl" hidden>Download .html</button>
+      <button class="ghost" id="dlBanner" hidden>Download banner</button>
+      <span class="status" id="cpSt" role="status"></span>
+    </div>
+    <p class="hint">Paste "email HTML" into the Tata Tele / SmartPing HTML template editor. Body text is editable in the sheet above.</p>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const BANNER=location.origin+"/banner.jpg";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const SOCIAL=[["wa","WhatsApp","Community: WhatsApp"],["tg","Telegram","Community: Telegram"],["lic","LinkedIn","Community: LinkedIn"],["li","LinkedIn","Follow: LinkedIn"],["fb","Facebook","Follow: Facebook"],["tw","Twitter","Follow: Twitter"],["yt","YouTube","Follow: YouTube"],["ig","Instagram","Follow: Instagram"]];
+const DEF={phone:"+91 9316631170",mail:"certificate@arkcacorporate.com | info@arkcacorporate.com",web:"www.arkcacorporate.com",banner:"",links:{}};
+let S=Object.assign({},DEF,store.get("arkca_footer",{}));S.links=S.links||{};
+
+$("socialFields").innerHTML=SOCIAL.map(([k,,lab])=>`<div><label for="l_${k}">${lab}</label><input id="l_${k}" placeholder="https://"></div>`).join('');
+function fillSettings(){$("s_phone").value=S.phone;$("s_mail").value=S.mail;$("s_web").value=S.web;$("s_banner").value=S.banner;SOCIAL.forEach(([k])=>$("l_"+k).value=S.links[k]||"")}
+fillSettings();
+function readSettings(){S.phone=$("s_phone").value.trim();S.mail=$("s_mail").value.trim();S.web=$("s_web").value.trim();S.banner=$("s_banner").value.trim();SOCIAL.forEach(([k])=>S.links[k]=$("l_"+k).value.trim());store.set("arkca_footer",S);renderFoot()}
+$("setBox").addEventListener("input",readSettings);
+$("resetSet").onclick=()=>{S=JSON.parse(JSON.stringify(DEF));store.set("arkca_footer",S);fillSettings();renderFoot()};
+
+$("s_key").value=store.get("arkca_key","");$("s_key").addEventListener("input",()=>store.set("arkca_key",$("s_key").value));
+const lk=(k,t)=>{const u=S.links[k];return /^https:\/\//i.test(u||"")?`<a href="${esc(u)}" style="color:#0000ee;text-decoration:underline;">${t}</a>`:t};
+function footHTML(forEmail){
+  const img=forEmail&&/^https:\/\//i.test(S.banner)?S.banner:(S.banner&&/^https:\/\//i.test(S.banner)&&!forEmail?S.banner:BANNER);
+  const web=S.web.replace(/^https?:\/\//,'');
+  const P='style="margin:0;font-family:\'Times New Roman\',Times,serif;font-size:14px;line-height:1.5;color:#000;"';
+  return `<p ${P}>📧 <b>Mail:</b> ${esc(S.mail)}</p>
+<p ${P}>🌐 <b>Visit:</b> <a href="https://${esc(web)}" style="color:#000;text-decoration:none;">${esc(web)}</a> | 📞 <b>Call:</b> ${esc(S.phone)}</p>
+<p ${P}>&nbsp;</p>
+<p ${P}>🔗 <b>JOIN OUR COMMUNITIES</b>: ${lk("wa","WhatsApp")} | ${lk("tg","Telegram")} | ${lk("lic","LinkedIn")}</p>
+<p ${P}>📢 <b>FOLLOW ARKCA:</b> ${lk("li","LinkedIn")} | ${lk("fb","Facebook")} | ${lk("tw","Twitter")} | ${lk("yt","YouTube")} | ${lk("ig","Instagram")}</p>
+<img src="${img}" alt="ARKCA core EPR services and regulatory services" width="880" style="display:block;width:100%;max-width:880px;height:auto;border:0;margin-top:10px;">`;
+}
+function renderFoot(){$("foot").innerHTML=footHTML(false)}
+renderFoot();
+
+const OK={P:"p",DIV:"p",B:"b",STRONG:"b",EM:"i",I:"i",U:"u",BR:"br",UL:"ul",OL:"ol",LI:"li"};
+function clean(html){
+  const d=new DOMParser().parseFromString("<div>"+html+"</div>","text/html");
+  const walk=n=>[...n.childNodes].map(c=>{
+    if(c.nodeType===3)return esc(c.textContent);
+    if(c.nodeType!==1)return "";
+    const t=OK[c.tagName];const inner=walk(c);
+    if(!t)return inner; if(t==="br")return "<br>";
+    return `<${t}>${inner}</${t}>`;
+  }).join("");
+  return walk(d.body.firstChild).replace(/<p>\s*<\/p>/g,"");
+}
+function emailBody(){
+  return clean($("body").innerHTML)
+   .replace(/<p>/g,'<p style="margin:0 0 10px;font-family:\'Times New Roman\',Times,serif;font-size:14px;line-height:1.5;color:#000;">')
+   .replace(/<ul>/g,'<ul style="margin:0 0 10px;padding-left:22px;font-family:\'Times New Roman\',Times,serif;font-size:14px;color:#000;">')
+   .replace(/<ol>/g,'<ol style="margin:0 0 10px;padding-left:22px;font-family:\'Times New Roman\',Times,serif;font-size:14px;color:#000;">')
+   .replace(/<li>/g,'<li style="margin:0 0 4px;">');
+}
+function fullEmail(){
+  const subj=esc($("subj").value),pre=esc($("pre").value);
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${subj}</title></head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${pre}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;"><tr><td style="padding:12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:900px;"><tr><td style="font-family:'Times New Roman',Times,serif;font-size:14px;line-height:1.5;color:#000;">
+${emailBody()}
+${footHTML(true)}
+</td></tr></table>
+</td></tr></table>
+</body></html>`;
+}
+
+const PRESETS=[
+ ["EPR credits for sale","Tell recipients EPR Credit Transfer for FY 2026–27 is live and ARKCA Corporate Solutions has E-Waste EPR credits available at competitive, reasonable rates. Mention quarterly data submission is underway. Ask them to contact us to purchase."],
+ ["E-Waste collection drive","ARKCA Recycler is running a bulk E-Waste collection drive for 10 MT and above: doorstep pickup, responsible recycling, proper compliant documentation, EPR support. Ask them to mail their location and approximate quantity."],
+ ["New services launch","Announce expanded export-import and regulatory services: SCOMET, RoDTEP, EPCG, Advance Authorization, PESO, CAPEXIL and EEPC RCMC, ICEGATE registration for freight forwarders. Invite enquiries."],
+ ["Filing deadline reminder","Remind producers, importers and brand owners that the EPR annual return deadline is approaching and late filing attracts environmental compensation. Offer ARKCA's filing support."],
+ ["Festive greeting + services","A short festive greeting to clients, thanking them for their trust, with a light reminder of our EPR and compliance services."]];
+$("presets").innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-i="${i}">${p[0]}</button>`).join("");
+$("presets").onclick=e=>{const b=e.target.closest("[data-i]");if(b){$("brief").value=PRESETS[b.dataset.i][1];$("brief").focus()}};
+const QUICK=["Make it shorter","Make it more urgent","Add a ✅ checklist of benefits","Stronger call to action","More formal"];
+$("quick").innerHTML=QUICK.map(q=>`<button class="chip">${q}</button>`).join("");
+$("quick").onclick=e=>{const b=e.target.closest("button");if(b)refine(b.textContent)};
+
+const STYLE=`You write marketing campaign emails for ARKCA Corporate Solutions Private Limited, a Kolkata compliance consultancy (ECO SPACE, Kolkata). Services: EPR registration, compliance and credits for plastic, e-waste, battery, tyre, used oil, ELV, C&D and solid waste; BIS certification, WPC approval, CDSCO, FSSAI, RCMC, GST and 30+ other regulatory services; export-import support (SCOMET, RoDTEP, EPCG, Advance Authorization, PESO, ICEGATE, CAPEXIL/EEPC RCMC). Recycling arm: ARKCA Recycler.
+House style (copy it): plain short paragraphs, key phrases in <b>bold</b>, an occasional bold one-line section heading, lists written as separate <p> lines starting with an emoji such as ✅ or 🚛 followed by a <b>bold label</b> and a dash, a punchy closing line in bold, then a call-to-action line. Indian business English.
+STRICT CONTENT RULE: write ONLY what the brief describes. Use only the facts, services, offers, numbers and points the brief gives, in the order it gives them, keeping its own wording where it is already good. Do not add any extra services, benefits, claims, sections, lists, urgency or background that the brief does not mention. If the brief is short, the email is short. Never invent prices, dates, deadlines, statistics or client names.
+Do NOT include a signature, phone number, email address, website, social links or "Regards" — a fixed footer with all contact details is appended automatically.
+Allowed HTML in body: <p>, <b>, <i>, <br>, <ul>, <li> only. No styles, no links.
+Reply with ONLY a JSON object: {"subject":"...","preheader":"...","body":"<p>...</p>..."}`;
+
+let sample=null,busy=false;
+const st=(t,err)=>{$("st").textContent=t;$("st").className="status"+(err?" err":"")};
+sample=async(prompt)=>{
+  const r=await fetch("/api/draft",{method:"POST",headers:{"Content-Type":"application/json","x-app-key":$("s_key").value},body:JSON.stringify({prompt})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error||"failed");e.code=r.status===401?"not_granted":r.status===429?"rate_limited":"error";throw e}
+  return j;
+};
+
+function parse(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("no json");return JSON.parse(t.slice(a,b+1))}
+async function ask(prompt,label){
+  if(busy)return;busy=true;$("gen").disabled=$("refBtn").disabled=$("remake").disabled=true;st(label);
+  try{
+    const r=await sample(prompt);
+    const j=parse(r.text);
+    $("subj").value=j.subject||"";$("pre").value=j.preheader||"";$("body").innerHTML=clean(j.body||"");
+    $("refineCard").hidden=false;$("remake").hidden=false;st("Draft ready — edit it in the sheet, or click Remake for another version.");saveHist();
+  }catch(e){
+    st(e&&e.code==="rate_limited"?"Gemini free limit reached — wait a minute and try again.":e&&e.code==="not_granted"?"Wrong or missing access password — set it in Footer settings.":"Couldn't draft that: "+(e&&e.message||"try again"),true);
+  }finally{busy=false;$("gen").disabled=$("refBtn").disabled=$("remake").disabled=false}
+}
+function mk(extra){
+  const brief=$("brief").value.trim();if(!brief){st("Describe the mail first.",true);$("brief").focus();return}
+  const g=$("greet").value;
+  ask(`${STYLE}
+
+Write a new campaign email.
+Brief: ${brief}
+${$("tone").value?`Tone: ${$("tone").value}.`:"Tone: follow the brief."} ${$("len").value?`Length: ${$("len").value}.`:"Length: only as long as the brief's content needs."} Refer to the sender as "${$("brand").value}".
+${g?`Start the body with the greeting "${g}" as its own paragraph.`:"No greeting line."}${extra||""}`,extra?"Remaking…":"Drafting…");
+}
+$("gen").onclick=()=>mk("");
+$("remake").onclick=()=>{
+  const prev=clean($("body").innerHTML);
+  mk(prev?`\n\nThe user was NOT satisfied with this previous version, so write a clearly DIFFERENT version:\nPrevious subject: ${$("subj").value}\nPrevious body HTML: ${prev}\nKeep exactly the same points, facts and offers from the brief (nothing added, nothing dropped), but use a new subject line, a different opening, different sentence wording and a different arrangement of the paragraphs. Do not reuse the previous sentences.`:"");
+};
+function refine(change){
+  if(!change)return;
+  ask(`${STYLE}
+
+Here is the current draft:
+Subject: ${$("subj").value}
+Preheader: ${$("pre").value}
+Body HTML: ${clean($("body").innerHTML)}
+
+Revise it with this change: ${change}
+Change only what this asks for and keep everything else as it is. Do not add new content beyond the change.`,"Revising…");
+}
+$("refBtn").onclick=()=>{refine($("ref").value.trim());$("ref").value=""};
+$("ref").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("refBtn").click()}});
+
+function saveHist(){const h=store.get("arkca_hist",[]);h.unshift({s:$("subj").value,p:$("pre").value,b:clean($("body").innerHTML),t:new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})});store.set("arkca_hist",h.slice(0,12));renderHist()}
+function renderHist(){const h=store.get("arkca_hist",[]);$("hist").innerHTML=h.length?h.map((d,i)=>`<li><button data-i="${i}">${esc(d.s||"Untitled")}<small>${esc(d.t)}</small></button></li>`).join(""):'<li class="hint">Drafts you make are kept here in this browser.</li>'}
+$("hist").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const d=store.get("arkca_hist",[])[b.dataset.i];if(!d)return;$("subj").value=d.s;$("pre").value=d.p;$("body").innerHTML=clean(d.b);$("refineCard").hidden=false;$("remake").hidden=false};
+renderHist();
+const cur=store.get("arkca_cur",null);if(cur){$("subj").value=cur.s||"";$("pre").value=cur.p||"";$("body").innerHTML=clean(cur.b||"");if(cur.b){$("refineCard").hidden=false;$("remake").hidden=false}}
+let tm;const keep=()=>{clearTimeout(tm);tm=setTimeout(()=>store.set("arkca_cur",{s:$("subj").value,p:$("pre").value,b:$("body").innerHTML}),400)};
+["subj","pre","body"].forEach(id=>$(id).addEventListener("input",keep));
+const keepObs=new MutationObserver(keep);keepObs.observe($("body"),{childList:true,subtree:true});
+
+const cp=t=>{$("cpSt").textContent=t;setTimeout(()=>$("cpSt").textContent="",2500)};
+const need=()=>{if(!clean($("body").innerHTML).trim()){cp("Nothing to copy yet.");return false}return true};
+$("cpHtml").onclick=async()=>{if(!need())return;try{await navigator.clipboard.writeText(fullEmail());cp("Email HTML copied.")}catch(e){cp("Copy was blocked by the browser.")}};
+$("cpRich").onclick=async()=>{if(!need())return;const h=fullEmail();try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([h],{type:"text/html"}),"text/plain":new Blob([$("body").innerText],{type:"text/plain"})})]);cp("Copied — paste into a new mail.")}catch(e){try{await navigator.clipboard.writeText(h);cp("Copied as HTML text.")}catch(_){cp("Copy was blocked by the browser.")}}};
+$("cpSubj").onclick=async()=>{try{await navigator.clipboard.writeText($("subj").value);cp("Subject copied.")}catch(e){cp("Copy was blocked.")}};
+
+{
+  const save=(blob,filename)=>{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+  $("dl").hidden=false;$("dlBanner").hidden=false;
+  const name=()=>($("subj").value||"arkca-campaign").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").slice(0,60)||"arkca-campaign";
+  $("dl").onclick=()=>{if(!need())return;save(new Blob([fullEmail()],{type:"text/html"}),name()+".html");cp("Downloaded.")};
+  $("dlBanner").onclick=()=>{const a=document.createElement("a");a.href="/banner.jpg";a.download="arkca-services-banner.jpg";a.click()};
+}
+}
+</script>
+</body>
+</html>
