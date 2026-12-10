@@ -469,20 +469,22 @@ async function callAI(prompt){
   const r=await fetch("/api/draft",{method:"POST",headers:{"Content-Type":"application/json","x-app-key":key()},body:JSON.stringify({prompt})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok){const e=new Error(j.error||"failed");e.code=r.status===401?"auth":r.status===429?"rate":"error";throw e}
-  return j.text||"";
+  return j;
 }
 function parse(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("The AI reply wasn't readable");return JSON.parse(t.slice(a,b+1))}
 const lock=on=>{["gen","refBtn","remake"].forEach(id=>$(id).disabled=on)};
 async function ask(prompt,label){
-  if(busy)return;busy=true;lock(true);st(label);
+  if(busy)return;busy=true;lock(true);
+  const t0=Date.now();st(label);const timer=setInterval(()=>st(label+" "+Math.round((Date.now()-t0)/1000)+"s"),1000);
   try{
-    const j=parse(await callAI(prompt));
+    const res=await callAI(prompt);const j=parse(res.text||"");
     $("subj").value=j.subject||"";$("pre").value=j.preheader||"";$("body").innerHTML=clean(j.body||"");
     if(!/Revising/.test(label)){curTpl=null;tagTpl()}
-    $("refineCard").hidden=false;$("remake").hidden=false;st("Draft ready — edit it in the preview, or Remake for another version.");saveHist();keep();
+    $("refineCard").hidden=false;$("remake").hidden=false;
+    st("Draft ready in "+((Date.now()-t0)/1000).toFixed(1)+"s — edit it in the preview, or Remake for another version.");saveHist();keep();
   }catch(e){
     st(e.code==="rate"?"Gemini free limit reached — wait a minute and try again.":e.code==="auth"?"Wrong or missing access password — set it in Footer settings.":"Couldn't draft that: "+(e.message||"try again"),true);
-  }finally{busy=false;lock(false)}
+  }finally{clearInterval(timer);busy=false;lock(false)}
 }
 function mk(extra){
   const brief=$("brief").value.trim();if(!brief){st("Describe the mail first.",true);$("brief").focus();return}
