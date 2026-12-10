@@ -7,191 +7,373 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: practical office tool, calm and quick, ARKCA's own green.
-   IDEA: a mail-merge desk — brief on the left, the real email sheet on the right.
-   PICTURE: the live email itself, white sheet with the fixed ARKCA footer and banner.
-   COLOUR and TYPE: ARKCA leaf green #5aa832, deep forest #17321f, white; Poppins titles + Inter.
-   LAYOUT: two columns above 960px (composer 40%, email 60%), stacked below. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f6f1,#0f1a13);--panel:light-dark(#ffffff,#16241b);--ink:light-dark(#14231a,#e7efe8);--mute:light-dark(#5a6b60,#9fb2a5);--line:light-dark(#dbe4dc,#2a3d30);--green:#5aa832;--deep:light-dark(#17321f,#cfe8c0);--btn:light-dark(#17321f,#5aa832);--btnInk:light-dark(#fff,#0f1a13);--soft:light-dark(#e8f3e0,#1f3324)}
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f7f3,#0d1510);--card:light-dark(#ffffff,#141f18);--ink:light-dark(#15241b,#e6eee8);--mute:light-dark(#66766c,#93a69a);
+ --line:light-dark(#e2e9e3,#24342a);--field:light-dark(#f8faf8,#0f1913);--green:#5aa832;--deep:#17321f;--soft:light-dark(#edf6e7,#1b2b20);
+ --pri:light-dark(#17321f,#6cbf3e);--priInk:light-dark(#ffffff,#0d1510);--shadow:light-dark(0 1px 2px rgba(20,40,25,.05),0 0 0 transparent);--err:light-dark(#b42318,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Poppins,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
-button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,Inter,sans-serif;font-weight:600;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:12px max(3vw,14px);display:flex;align-items:center;gap:12px}
+.mark{width:38px;height:38px;border-radius:11px;background:var(--deep);color:#8fd165;display:grid;place-items:center;font:600 15px Poppins,sans-serif;flex:none}
+.top h1{font-size:18px}.top small{display:block;color:var(--mute);font-size:13px}
+.top .sp{flex:1}
+.tbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;min-height:42px;font-weight:500;font-size:14px}
+.tbtn:hover{border-color:var(--green)}
+.tbtn svg{width:18px;height:18px}
+@media(max-width:620px){.top small,.tbtn span{display:none}}
+
+/* layout + cards */
+.app{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;padding:22px max(3vw,14px) 60px;max-width:1440px;margin:0 auto;align-items:start}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.num{width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--pri);display:grid;place-items:center;font:600 13px Poppins,sans-serif;flex:none}
+.head h2{font-size:16px}
+.head p{margin:0 0 0 auto;font-size:13px;color:var(--mute)}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px;color:var(--ink)}
+textarea,input,select{width:100%;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
+textarea{resize:vertical;min-height:140px;line-height:1.5}
+textarea:focus,input:focus,select:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px light-dark(#e3f1d9,#1f3a26)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+@media(max-width:460px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--field);border-radius:999px;padding:7px 13px;font-size:13px;min-height:36px}
+.chip:hover{border-color:var(--green);background:var(--soft)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{background:var(--pri);color:var(--priInk);border:0;border-radius:10px;padding:11px 18px;min-height:44px;font-weight:600}
+.btn:hover{filter:brightness(1.08)}
+.btn[disabled],.ghost[disabled]{opacity:.5;cursor:progress}
+.ghost{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 15px;min-height:44px;font-weight:500}
+.ghost:hover{border-color:var(--green)}
+.status{font-size:13px;color:var(--mute)}.status.err{color:var(--err)}
+.hint{font-size:12.5px;color:var(--mute);margin:6px 0 0}
 </style>
 </head>
 <body>
 
-<style>
-.top{background:#17321f;color:#fff;padding:18px max(4vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.top h1{font-size:clamp(22px,3vw,30px)}
-.top p{margin:0;color:#bfe0ad;font-size:14px}
-.mark{width:40px;height:40px;border-radius:10px;background:#5aa832;display:grid;place-items:center;font:600 17px Poppins,sans-serif;color:#17321f;flex:none}
-.wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:20px;padding:20px max(3vw,14px) 40px;max-width:1500px;margin:0 auto;align-items:start}
-@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-.card+.card{margin-top:16px}
-h2{font-size:18px;margin-bottom:10px}
-label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
-textarea,input,select{width:100%;border:1px solid var(--line);background:light-dark(#fbfdfa,#0f1a13);border-radius:10px;padding:10px 12px;min-height:44px}
-textarea{resize:vertical;min-height:150px;line-height:1.5}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
-.chip:hover{border-color:var(--green)}
-.btn{background:var(--btn);color:var(--btnInk);border:0;border-radius:10px;padding:12px 18px;font-weight:600;min-height:46px}
-.btn[disabled]{opacity:.55;cursor:progress}
-.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;font-weight:500}
-.ghost:hover{border-color:var(--green)}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
-.status{font-size:14px;color:var(--mute)}
-.status.err{color:light-dark(#b42318,#ff8a80)}
-.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
-details summary{cursor:pointer;font-weight:600;min-height:32px}
-.hist{list-style:none;margin:0;padding:0}
-.hist li button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;min-height:44px}
-.hist small{color:var(--mute);display:block}
-</style>
-
 <header class="top">
   <div class="mark">AC</div>
-  <div><h1>Campaign Mail Drafter</h1><p>ARKCA Corporate Solutions Pvt Ltd · describe the mail, the footer stays fixed</p></div>
+  <div><h1>Campaign Mail Drafter</h1><small>ARKCA Corporate Solutions Pvt Ltd</small></div>
+  <div class="sp"></div>
+  <button class="tbtn" data-open="pHist" aria-label="Recent drafts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Recent drafts</span></button>
+  <button class="tbtn" data-open="pSet" aria-label="Footer settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Footer settings</span></button>
 </header>
 
-<main class="wrap">
-<section>
-  <div class="card">
-    <h2>Describe the mail</h2>
+<main class="app">
+<div class="col">
+
+  <section class="card">
+    <div class="head"><span class="num">1</span><h2>Describe the mail</h2></div>
     <div class="chips" id="presets"></div>
     <label for="brief">What should this campaign say?</label>
-    <textarea id="brief" placeholder="e.g. Announce that EPR Credit Transfer for FY 2026–27 is live and we have E-Waste EPR credits available at competitive rates. Remind them quarterly data submission is underway."></textarea>
-    <div class="row">
+    <textarea id="brief" placeholder="e.g. EPR Credit Transfer for FY 2026–27 is live. We have E-Waste EPR credits at competitive rates. Quarterly data submission is underway. Ask them to contact us."></textarea>
+    <div class="grid2">
       <div><label for="greet">Greeting</label>
         <select id="greet"><option>Hi,</option><option>Dear Sir/Madam,</option><option>Greetings from ARKCA,</option><option value="">No greeting</option></select></div>
+      <div><label for="brand">Sender name in body</label>
+        <select id="brand"><option>ARKCA Corporate Solutions</option><option>ARKCA Recycler</option><option>ARKCA</option></select></div>
       <div><label for="tone">Tone</label>
         <select id="tone"><option value="">As I described</option><option>Professional and warm</option><option>Urgent / deadline-driven</option><option>Promotional and punchy</option><option>Formal announcement</option></select></div>
       <div><label for="len">Length</label>
         <select id="len"><option value="" selected>As I described</option><option value="short">Short (5–8 lines)</option><option value="medium">Medium</option><option value="detailed">Detailed</option></select></div>
-      <div><label for="brand">Sender name in body</label>
-        <select id="brand"><option>ARKCA Corporate Solutions</option><option>ARKCA Recycler</option><option>ARKCA</option></select></div>
     </div>
     <div class="actions">
       <button class="btn" id="gen">Draft the mail</button>
       <button class="ghost" id="remake" hidden title="Same points from your description, written a different way">↻ Remake</button>
       <span class="status" id="st" role="status"></span>
     </div>
-  </div>
-
-  <div class="card" id="refineCard" hidden>
-    <h2>Refine this draft</h2>
-    <div class="chips" id="quick"></div>
-    <label for="ref">Or tell Claude what to change</label>
-    <input id="ref" placeholder="e.g. add a line about BIS certification, make the CTA stronger">
-    <div class="actions"><button class="btn" id="refBtn">Apply change</button></div>
-  </div>
-
-  <div class="card">
-    <details id="setBox">
-      <summary>Footer settings (kept the same on every mail)</summary>
-      <div class="row">
-        <div><label for="s_phone">Call number</label><input id="s_phone"></div>
-        <div><label for="s_mail">Mail addresses</label><input id="s_mail"></div>
-        <div><label for="s_web">Website</label><input id="s_web"></div>
-      </div>
-      <label for="s_banner">Hosted banner image URL (https)</label>
-      <input id="s_banner" placeholder="https://… (the banner as uploaded in your mail platform)">
-      <p class="hint">Leave blank to use this app's own banner (/banner.jpg). Paste another https link only if you host the banner elsewhere.</p>
-      <div class="row" id="socialFields"></div>
-      <p class="hint">Social and community links stay plain text until you paste an https link.</p>
-      <label for="s_key">Access password (if set on the server)</label><input id="s_key" type="password" autocomplete="current-password">
-      <div class="actions"><button class="ghost" id="resetSet">Restore defaults</button></div>
-    </details>
-  </div>
-
-  <div class="card">
-    <h2>Recent drafts</h2>
-    <ul class="hist" id="hist"></ul>
-  </div>
-</section>
+  </section>
 
 <style>
-.prev{position:sticky;top:12px}
-@media(max-width:960px){.prev{position:static}}
-.meta{display:grid;gap:8px;margin-bottom:12px}
-.meta input{font-weight:600}
-.sheet{background:#fff;color:#000;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 230px);min-height:420px}
-@media(max-width:960px){.sheet{max-height:none}}
-.sheet .mail{font:14px/1.5 'Times New Roman',Times,serif;padding:18px 16px;max-width:900px}
-#body{outline:none;min-height:160px;border-radius:6px;padding:4px}
-#body:focus{box-shadow:0 0 0 2px #cfe8c0}
+.drop{border:1.5px dashed light-dark(#c6d6c8,#33483a);border-radius:14px;padding:22px 16px;text-align:center;background:var(--field);cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.on{border-color:var(--green);background:var(--soft)}
+.drop b{display:block;font-size:15px}.drop span{font-size:13px;color:var(--mute)}
+.drop svg{width:30px;height:30px;color:var(--green);margin-bottom:6px}
+.or{display:flex;gap:8px;margin-top:12px}.or input{flex:1}
+.mlist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.mi{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--field)}
+.mi .th{width:72px;height:54px;border-radius:8px;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-size:12px;color:var(--mute);overflow:hidden}
+.mi .th img{width:100%;height:100%;object-fit:cover}
+.mi .nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi .kd{font-size:11.5px;color:var(--mute);font-weight:500}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0}
+.seg button{border:0;background:transparent;padding:5px 10px;font-size:12.5px;min-height:32px}
+.seg button.on{background:var(--pri);color:var(--priInk)}
+.mi input{min-height:36px;padding:6px 10px;font-size:14px}
+.x{border:0;background:transparent;width:36px;height:36px;border-radius:8px;color:var(--mute);font-size:20px;line-height:1}
+.x:hover{background:var(--soft);color:var(--err)}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .2s}
+</style>
+  <section class="card">
+    <div class="head"><span class="num">2</span><h2>Images &amp; video</h2><p>optional</p></div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add a photo or video from your device">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <b>Drop a photo or video here, or click to choose</b>
+      <span>JPG, PNG, GIF, WebP, MP4, WebM, MOV · up to 50 MB</span>
+    </div>
+    <input type="file" id="file" accept="image/*,video/*" multiple hidden>
+    <div class="or"><input id="mUrl" placeholder="…or paste an image / video link (https://)" aria-label="Image or video link"><button class="ghost" id="mAdd">Add</button></div>
+    <p class="hint">Files are uploaded to your Vercel storage so they load in Gmail and Outlook. Videos appear as a picture with a play button that opens the video.</p>
+    <ul class="mlist" id="mlist"></ul>
+  </section>
+
+  <section class="card" id="refineCard" hidden>
+    <div class="head"><span class="num">3</span><h2>Refine the draft</h2></div>
+    <div class="chips" id="quick"></div>
+    <label for="ref">Or tell the AI what to change</label>
+    <div class="or" style="margin:0"><input id="ref" placeholder="e.g. add a line about BIS certification"><button class="btn" id="refBtn">Apply</button></div>
+  </section>
+</div>
+
+<style>
+.prev{position:sticky;top:84px}
+@media(max-width:1000px){.prev{position:static}}
+.win{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.win .meta{padding:16px 20px;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.from{font-size:13px;color:var(--mute)}.from b{color:var(--ink);font-weight:600}
+.subj{border:0;background:transparent;padding:4px 0;min-height:auto;font:600 20px/1.3 Poppins,Inter,sans-serif;border-radius:0}
+.pre{border:0;background:transparent;padding:2px 0;min-height:auto;font-size:14px;color:var(--mute);border-radius:0}
+.subj:focus,.pre:focus{box-shadow:none;border-bottom:1px solid var(--green)}
+.sheet{background:#fff;color:#000;overflow:auto;max-height:calc(100vh - 290px);min-height:440px}
+@media(max-width:1000px){.sheet{max-height:none}}
+.mail{font:14px/1.5 'Times New Roman',Times,serif;padding:20px 22px;max-width:920px}
+#body{outline:none;min-height:150px;border-radius:6px;padding:4px}
+#body:focus{box-shadow:0 0 0 2px #d6ecc8}
 #body p{margin:0 0 10px}
-#body:empty::before{content:"Your drafted body appears here. You can also type straight into it.";color:#8a948d}
-.foot{margin-top:6px}
-.foot p{margin:0;font-family:'Times New Roman',serif;font-size:14px}
-.foot a{color:#0000ee}
-.foot img{display:block;max-width:100%;height:auto;margin-top:10px}
-.lock{font-size:12px;color:#6b776e;border-top:1px dashed #cfd8d1;margin:14px 0 8px;padding-top:6px}
+#body:empty::before{content:"Your drafted mail appears here. You can also type straight into it.";color:#8a948d}
+.mail img{max-width:100%;height:auto}
+.lock{font:12px Inter,sans-serif;color:#7b877f;border-top:1px dashed #d3dcd5;margin:16px 0 10px;padding-top:6px}
+.foot p{margin:0}
+.dock{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-top:1px solid var(--line);background:var(--card)}
+.dock .sp{flex:1}
 </style>
 <section class="prev">
-  <div class="card">
+  <div class="win">
     <div class="meta">
-      <label for="subj" style="margin:0">Subject</label><input id="subj" placeholder="Subject line">
-      <label for="pre" style="margin:0">Preheader (inbox preview text)</label><input id="pre" placeholder="Short preview line">
+      <div class="from"><b>ARKCA CORPORATE SOLUTIONS</b> · preview</div>
+      <input id="subj" class="subj" placeholder="Subject line" aria-label="Subject">
+      <input id="pre" class="pre" placeholder="Preheader — the short line shown after the subject in the inbox" aria-label="Preheader">
     </div>
     <div class="sheet"><div class="mail">
+      <div id="mTop"></div>
       <div id="body" contenteditable="true" spellcheck="true"></div>
+      <div id="mBot"></div>
       <div class="lock">Fixed ARKCA footer</div>
       <div class="foot" id="foot"></div>
     </div></div>
-    <div class="actions">
+    <div class="dock">
       <button class="btn" id="cpHtml">Copy email HTML</button>
       <button class="ghost" id="cpRich">Copy for Gmail/Outlook</button>
       <button class="ghost" id="cpSubj">Copy subject</button>
-      <button class="ghost" id="dl" hidden>Download .html</button>
-      <button class="ghost" id="dlBanner" hidden>Download banner</button>
-      <span class="status" id="cpSt" role="status"></span>
+      <span class="sp"></span>
+      <button class="ghost" id="dl">Download .html</button>
     </div>
-    <p class="hint">Paste "email HTML" into the Tata Tele / SmartPing HTML template editor. Body text is editable in the sheet above.</p>
   </div>
 </section>
 </main>
 
+<style>
+.scrim{position:fixed;inset:0;background:rgba(10,20,14,.35);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--card);z-index:41;border-left:1px solid var(--line);display:flex;flex-direction:column;animation:slide .22s ease-out}
+@keyframes slide{from{transform:translateX(24px);opacity:0}}
+.drawer header{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-size:17px;flex:1}
+.drawer .in{padding:6px 20px 30px;overflow:auto}
+.drawer h3{font-size:13px;color:var(--mute);font-family:Inter,sans-serif;font-weight:600;margin:20px 0 0}
+.bannerRow{display:flex;gap:8px}.bannerRow input{flex:1}
+.bprev{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.bprev img{display:block;width:100%}
+.hist{list-style:none;margin:10px 0 0;padding:0}
+.hist button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px;min-height:52px}
+.hist button:hover{background:var(--soft)}
+.hist small{color:var(--mute);display:block;font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+</style>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-modal="true" role="dialog">
+  <header><h2 id="dTitle">Footer settings</h2><button class="x" id="dClose" aria-label="Close">×</button></header>
+  <div class="in" id="pSet">
+    <p class="hint">These lines appear the same at the bottom of every mail.</p>
+    <h3>Contact lines</h3>
+    <label for="s_mail">Mail addresses</label><input id="s_mail">
+    <div class="grid2">
+      <div><label for="s_web">Website</label><input id="s_web"></div>
+      <div><label for="s_phone">Call number</label><input id="s_phone"></div>
+    </div>
+    <h3>Banner</h3>
+    <label for="s_banner">Banner image link</label>
+    <div class="bannerRow"><input id="s_banner" placeholder="Leave blank to use the ARKCA banner"><button class="ghost" id="bUp">Upload</button></div>
+    <input type="file" id="bFile" accept="image/*" hidden>
+    <div class="bar" id="bBar" hidden><i></i></div>
+    <div class="bprev"><img id="bImg" alt="Current footer banner"></div>
+    <h3>Communities &amp; social</h3>
+    <p class="hint">Only the ones you fill in show in the mail, as links. Leave a row empty and it's left out.</p>
+    <div class="grid2" id="socialFields"></div>
+    <h3>Access</h3>
+    <label for="s_key">Access password (if set on the server)</label>
+    <input id="s_key" type="password" autocomplete="current-password">
+    <div class="actions"><button class="ghost" id="resetSet">Restore defaults</button></div>
+  </div>
+  <div class="in" id="pHist" hidden>
+    <ul class="hist" id="hist"></ul>
+  </div>
+</aside>
+<div class="toast" id="toast" role="status" hidden></div>
+
 <script>
 {
-const BANNER=location.origin+"/banner.jpg";
+const DEFAULT_BANNER=location.origin+"/banner.jpg";
+const BLOB_LIB="https://esm.sh/@vercel/blob@2.9.0/client";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isUrl=u=>/^https:\/\//i.test(u||"");
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let tt;const toast=t=>{const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)};
 
-const SOCIAL=[["wa","WhatsApp","Community: WhatsApp"],["tg","Telegram","Community: Telegram"],["lic","LinkedIn","Community: LinkedIn"],["li","LinkedIn","Follow: LinkedIn"],["fb","Facebook","Follow: Facebook"],["tw","Twitter","Follow: Twitter"],["yt","YouTube","Follow: YouTube"],["ig","Instagram","Follow: Instagram"]];
+/* ---------- footer settings ---------- */
+const COMM=[["wa","WhatsApp"],["tg","Telegram"],["lic","LinkedIn"]];
+const FOLLOW=[["li","LinkedIn"],["fb","Facebook"],["tw","Twitter"],["yt","YouTube"],["ig","Instagram"]];
 const DEF={phone:"+91 9316631170",mail:"certificate@arkcacorporate.com | info@arkcacorporate.com",web:"www.arkcacorporate.com",banner:"",links:{}};
 let S=Object.assign({},DEF,store.get("arkca_footer",{}));S.links=S.links||{};
-
-$("socialFields").innerHTML=SOCIAL.map(([k,,lab])=>`<div><label for="l_${k}">${lab}</label><input id="l_${k}" placeholder="https://"></div>`).join('');
-function fillSettings(){$("s_phone").value=S.phone;$("s_mail").value=S.mail;$("s_web").value=S.web;$("s_banner").value=S.banner;SOCIAL.forEach(([k])=>$("l_"+k).value=S.links[k]||"")}
+$("socialFields").innerHTML=[...COMM.map(([k,n])=>[k,"Community: "+n]),...FOLLOW.map(([k,n])=>[k,"Follow: "+n])]
+  .map(([k,lab])=>`<div><label for="l_${k}">${lab}</label><input id="l_${k}" placeholder="https://"></div>`).join("");
+const ALL=[...COMM,...FOLLOW];
+const key=()=>$("s_key").value;
+function fillSettings(){$("s_phone").value=S.phone;$("s_mail").value=S.mail;$("s_web").value=S.web;$("s_banner").value=S.banner;ALL.forEach(([k])=>$("l_"+k).value=S.links[k]||"");$("bImg").src=bannerUrl()}
+const bannerUrl=()=>isUrl(S.banner)?S.banner:DEFAULT_BANNER;
+function readSettings(){S.phone=$("s_phone").value.trim();S.mail=$("s_mail").value.trim();S.web=$("s_web").value.trim();S.banner=$("s_banner").value.trim();ALL.forEach(([k])=>S.links[k]=$("l_"+k).value.trim());store.set("arkca_footer",S);$("bImg").src=bannerUrl();renderFoot()}
+$("s_key").value=store.get("arkca_key","");
+$("s_key").addEventListener("input",()=>store.set("arkca_key",key()));
 fillSettings();
-function readSettings(){S.phone=$("s_phone").value.trim();S.mail=$("s_mail").value.trim();S.web=$("s_web").value.trim();S.banner=$("s_banner").value.trim();SOCIAL.forEach(([k])=>S.links[k]=$("l_"+k).value.trim());store.set("arkca_footer",S);renderFoot()}
-$("setBox").addEventListener("input",readSettings);
-$("resetSet").onclick=()=>{S=JSON.parse(JSON.stringify(DEF));store.set("arkca_footer",S);fillSettings();renderFoot()};
+$("pSet").addEventListener("input",e=>{if(e.target.id!=="s_key")readSettings()});
+$("resetSet").onclick=()=>{S=JSON.parse(JSON.stringify(DEF));store.set("arkca_footer",S);fillSettings();renderFoot();toast("Footer restored")};
 
-$("s_key").value=store.get("arkca_key","");$("s_key").addEventListener("input",()=>store.set("arkca_key",$("s_key").value));
-const lk=(k,t)=>{const u=S.links[k];return /^https:\/\//i.test(u||"")?`<a href="${esc(u)}" style="color:#0000ee;text-decoration:underline;">${t}</a>`:t};
-function footHTML(forEmail){
-  const img=forEmail&&/^https:\/\//i.test(S.banner)?S.banner:(S.banner&&/^https:\/\//i.test(S.banner)&&!forEmail?S.banner:BANNER);
-  const web=S.web.replace(/^https?:\/\//,'');
-  const P='style="margin:0;font-family:\'Times New Roman\',Times,serif;font-size:14px;line-height:1.5;color:#000;"';
-  return `<p ${P}>📧 <b>Mail:</b> ${esc(S.mail)}</p>
-<p ${P}>🌐 <b>Visit:</b> <a href="https://${esc(web)}" style="color:#000;text-decoration:none;">${esc(web)}</a> | 📞 <b>Call:</b> ${esc(S.phone)}</p>
-<p ${P}>&nbsp;</p>
-<p ${P}>🔗 <b>JOIN OUR COMMUNITIES</b>: ${lk("wa","WhatsApp")} | ${lk("tg","Telegram")} | ${lk("lic","LinkedIn")}</p>
-<p ${P}>📢 <b>FOLLOW ARKCA:</b> ${lk("li","LinkedIn")} | ${lk("fb","Facebook")} | ${lk("tw","Twitter")} | ${lk("yt","YouTube")} | ${lk("ig","Instagram")}</p>
-<img src="${img}" alt="ARKCA core EPR services and regulatory services" width="880" style="display:block;width:100%;max-width:880px;height:auto;border:0;margin-top:10px;">`;
+const P='style="margin:0;font-family:\'Times New Roman\',Times,serif;font-size:14px;line-height:1.5;color:#000;"';
+const A='style="color:#0000ee;text-decoration:underline;"';
+const linkRow=list=>list.filter(([k])=>isUrl(S.links[k])).map(([k,n])=>`<a href="${esc(S.links[k])}" ${A}>${n}</a>`).join(" | ");
+function footHTML(){
+  const web=S.web.replace(/^https?:\/\//,"");
+  const comm=linkRow(COMM),fol=linkRow(FOLLOW);
+  let h=`<p ${P}>📧 <b>Mail:</b> ${esc(S.mail)}</p>
+<p ${P}>🌐 <b>Visit:</b> <a href="https://${esc(web)}" style="color:#000;text-decoration:none;">${esc(web)}</a> | 📞 <b>Call:</b> ${esc(S.phone)}</p>`;
+  if(comm||fol)h+=`\n<p ${P}>&nbsp;</p>`;
+  if(comm)h+=`\n<p ${P}>🔗 <b>JOIN OUR COMMUNITIES</b>: ${comm}</p>`;
+  if(fol)h+=`\n<p ${P}>📢 <b>FOLLOW ARKCA:</b> ${fol}</p>`;
+  return h+`\n<img src="${esc(bannerUrl())}" alt="ARKCA core EPR services and regulatory services" width="880" style="display:block;width:100%;max-width:880px;height:auto;border:0;margin-top:10px;">`;
 }
-function renderFoot(){$("foot").innerHTML=footHTML(false)}
+function renderFoot(){$("foot").innerHTML=footHTML()}
 renderFoot();
 
+/* ---------- uploads (Vercel Blob) ---------- */
+async function putFile(file,onp){
+  let lib;try{lib=await import(BLOB_LIB)}catch(e){throw new Error("Couldn't load the uploader — check your internet")}
+  const safe=(file.name||"file").replace(/[^\w.\-]+/g,"-").slice(-80);
+  try{
+    const r=await lib.upload("mail-media/"+safe,file,{access:"public",handleUploadUrl:"/api/upload",headers:{"x-app-key":key()},onUploadProgress:e=>onp&&onp(e.percentage)});
+    return r.url;
+  }catch(e){
+    const m=String(e&&e.message||e);
+    if(/401|password/i.test(m))throw new Error("Wrong or missing access password (Footer settings)");
+    if(/BLOB_READ_WRITE_TOKEN|token|store/i.test(m))throw new Error("Storage isn't connected — add a Blob store in Vercel (see setup)");
+    throw new Error("Upload failed: "+m.slice(0,120));
+  }
+}
+function imgSize(src){return new Promise(r=>{const i=new Image();i.onload=()=>r({w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>r({});i.src=src})}
+function videoPoster(file){return new Promise((res,rej)=>{
+  const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=URL.createObjectURL(file);
+  const to=setTimeout(()=>rej(new Error("timeout")),15000);
+  v.onloadeddata=()=>{v.currentTime=Math.min(1,(v.duration||3)/3)};
+  v.onseeked=()=>{clearTimeout(to);
+    const W=880,H=Math.round(W*(v.videoHeight||495)/(v.videoWidth||880));
+    const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+    g.drawImage(v,0,0,W,H);g.fillStyle="rgba(0,0,0,.22)";g.fillRect(0,0,W,H);
+    const r=Math.min(W,H)*.11;g.beginPath();g.arc(W/2,H/2,r,0,Math.PI*2);g.fillStyle="rgba(255,255,255,.94)";g.fill();
+    g.beginPath();g.moveTo(W/2-r*.32,H/2-r*.48);g.lineTo(W/2-r*.32,H/2+r*.48);g.lineTo(W/2+r*.52,H/2);g.closePath();g.fillStyle="#17321f";g.fill();
+    c.toBlob(b=>{URL.revokeObjectURL(v.src);b?res(new File([b],"video-poster.jpg",{type:"image/jpeg"})):rej(new Error("poster"))},"image/jpeg",.86)};
+  v.onerror=()=>{clearTimeout(to);rej(new Error("video"))};
+})}
+
+/* banner upload */
+$("bUp").onclick=()=>$("bFile").click();
+$("bFile").onchange=async()=>{const f=$("bFile").files[0];$("bFile").value="";if(!f)return;
+  const bar=$("bBar");bar.hidden=false;$("bUp").disabled=true;
+  try{const u=await putFile(f,p=>bar.firstChild.style.width=p+"%");$("s_banner").value=u;readSettings();toast("Banner uploaded")}
+  catch(e){toast(e.message)}finally{bar.hidden=true;bar.firstChild.style.width="0";$("bUp").disabled=false}};
+
+/* ---------- media in the mail ---------- */
+let M=store.get("arkca_media",[]).filter(m=>m.url&&m.up==null);
+const saveM=()=>{store.set("arkca_media",M);renderMedia()};
+const uid=()=>Math.random().toString(36).slice(2,9);
+function mediaHTML(pos){
+  return M.filter(m=>m.pos===pos&&m.url).map(m=>{
+    const w=m.w?` width="${Math.min(m.w,880)}"`:"";
+    const img=s=>`<img src="${esc(s)}"${w} alt="" style="display:block;max-width:100%;height:auto;border:0;">`;
+    if(m.kind==="video"){
+      const btn=`<p style="margin:0 0 14px;"><a href="${esc(m.url)}" style="display:inline-block;background:#17321f;color:#ffffff;text-decoration:none;font-family:Arial,sans-serif;font-size:14px;font-weight:bold;padding:10px 18px;border-radius:6px;">▶ Watch the video</a></p>`;
+      return (m.poster?`<p style="margin:0 0 8px;"><a href="${esc(m.url)}">${img(m.poster)}</a></p>`:"")+btn;
+    }
+    const inner=img(m.url);
+    return `<p style="margin:0 0 14px;">${isUrl(m.link)?`<a href="${esc(m.link)}">${inner}</a>`:inner}</p>`;
+  }).join("\n");
+}
+function renderMedia(){
+  $("mTop").innerHTML=mediaHTML("top");$("mBot").innerHTML=mediaHTML("bottom");
+  $("mlist").innerHTML=M.map(m=>{
+    const th=m.kind==="video"?(m.poster?`<img src="${esc(m.poster)}" alt="">`:"▶ video"):(m.url?`<img src="${esc(m.url)}" alt="">`:"…");
+    return `<li class="mi" data-id="${m.id}">
+      <div class="th">${th}</div>
+      <div><div class="nm">${esc(m.name)}</div><div class="kd">${m.kind==="video"?"Video":"Image"}${m.up?` · uploading ${Math.round(m.up)}%`:""}</div>
+        ${m.up!=null?`<div class="bar"><i style="width:${m.up}%"></i></div>`:`
+        <div class="seg"><button data-pos="top" class="${m.pos==="top"?"on":""}">Above text</button><button data-pos="bottom" class="${m.pos==="bottom"?"on":""}">Below text</button></div>
+        ${m.kind==="image"?`<input data-link placeholder="Click-through link (optional, https://)" value="${esc(m.link||"")}">`:""}`}
+      </div>
+      <button class="x" data-del aria-label="Remove">×</button></li>`}).join("");
+}
+$("mlist").addEventListener("click",e=>{const li=e.target.closest(".mi");if(!li)return;const m=M.find(x=>x.id===li.dataset.id);if(!m)return;
+  if(e.target.dataset.pos){m.pos=e.target.dataset.pos;saveM()}
+  if(e.target.closest("[data-del]")){M=M.filter(x=>x!==m);saveM()}});
+$("mlist").addEventListener("change",e=>{if(!e.target.matches("[data-link]"))return;const m=M.find(x=>x.id===e.target.closest(".mi").dataset.id);if(m){m.link=e.target.value.trim();saveM()}});
+
+async function addFile(f){
+  const kind=f.type.startsWith("video/")?"video":f.type.startsWith("image/")?"image":null;
+  if(!kind){toast("Only images and videos can be added");return}
+  if(f.size>50*1024*1024){toast(f.name+" is over 50 MB");return}
+  const m={id:uid(),kind,name:f.name,pos:"bottom",url:"",up:0};M.push(m);renderMedia();
+  const tick=p=>{m.up=p;renderMedia()};
+  try{
+    if(kind==="video"){
+      try{const pf=await videoPoster(f);m.poster=await putFile(pf)}catch(e){m.poster=""}
+      m.url=await putFile(f,tick);
+    }else{
+      const s=await imgSize(URL.createObjectURL(f));m.w=s.w;
+      m.url=await putFile(f,tick);
+    }
+    delete m.up;saveM();toast("Added to the mail");
+  }catch(e){M=M.filter(x=>x!==m);saveM();toast(e.message)}
+}
+$("drop").onclick=()=>$("file").click();
+$("drop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}};
+$("file").onchange=()=>{[...$("file").files].forEach(addFile);$("file").value=""};
+["dragenter","dragover"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.add("on")}));
+["dragleave","drop"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.remove("on")}));
+$("drop").addEventListener("drop",e=>[...e.dataTransfer.files].forEach(addFile));
+$("mAdd").onclick=async()=>{const u=$("mUrl").value.trim();if(!isUrl(u)){toast("Paste a link starting with https://");return}
+  const vid=/\.(mp4|webm|mov|m4v)(\?|$)|youtu\.?be|vimeo\.com|drive\.google/i.test(u);
+  const m={id:uid(),kind:vid?"video":"image",name:u.replace(/^https:\/\//,"").slice(0,60),pos:"bottom",url:u};
+  if(!vid){const s=await imgSize(u);m.w=s.w}
+  M.push(m);$("mUrl").value="";saveM()};
+renderMedia();
+
+/* ---------- body sanitising + email build ---------- */
 const OK={P:"p",DIV:"p",B:"b",STRONG:"b",EM:"i",I:"i",U:"u",BR:"br",UL:"ul",OL:"ol",LI:"li"};
 function clean(html){
   const d=new DOMParser().parseFromString("<div>"+html+"</div>","text/html");
@@ -199,16 +381,17 @@ function clean(html){
     if(c.nodeType===3)return esc(c.textContent);
     if(c.nodeType!==1)return "";
     const t=OK[c.tagName];const inner=walk(c);
-    if(!t)return inner; if(t==="br")return "<br>";
+    if(!t)return inner;if(t==="br")return "<br>";
     return `<${t}>${inner}</${t}>`;
   }).join("");
   return walk(d.body.firstChild).replace(/<p>\s*<\/p>/g,"");
 }
+const F="font-family:'Times New Roman',Times,serif;font-size:14px;line-height:1.5;color:#000;";
 function emailBody(){
   return clean($("body").innerHTML)
-   .replace(/<p>/g,'<p style="margin:0 0 10px;font-family:\'Times New Roman\',Times,serif;font-size:14px;line-height:1.5;color:#000;">')
-   .replace(/<ul>/g,'<ul style="margin:0 0 10px;padding-left:22px;font-family:\'Times New Roman\',Times,serif;font-size:14px;color:#000;">')
-   .replace(/<ol>/g,'<ol style="margin:0 0 10px;padding-left:22px;font-family:\'Times New Roman\',Times,serif;font-size:14px;color:#000;">')
+   .replace(/<p>/g,`<p style="margin:0 0 10px;${F}">`)
+   .replace(/<ul>/g,`<ul style="margin:0 0 10px;padding-left:22px;${F}">`)
+   .replace(/<ol>/g,`<ol style="margin:0 0 10px;padding-left:22px;${F}">`)
    .replace(/<li>/g,'<li style="margin:0 0 4px;">');
 }
 function fullEmail(){
@@ -219,22 +402,25 @@ function fullEmail(){
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${pre}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;"><tr><td style="padding:12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:900px;"><tr><td style="font-family:'Times New Roman',Times,serif;font-size:14px;line-height:1.5;color:#000;">
+${mediaHTML("top")}
 ${emailBody()}
-${footHTML(true)}
+${mediaHTML("bottom")}
+${footHTML()}
 </td></tr></table>
 </td></tr></table>
 </body></html>`;
 }
 
+/* ---------- presets + AI ---------- */
 const PRESETS=[
  ["EPR credits for sale","Tell recipients EPR Credit Transfer for FY 2026–27 is live and ARKCA Corporate Solutions has E-Waste EPR credits available at competitive, reasonable rates. Mention quarterly data submission is underway. Ask them to contact us to purchase."],
  ["E-Waste collection drive","ARKCA Recycler is running a bulk E-Waste collection drive for 10 MT and above: doorstep pickup, responsible recycling, proper compliant documentation, EPR support. Ask them to mail their location and approximate quantity."],
  ["New services launch","Announce expanded export-import and regulatory services: SCOMET, RoDTEP, EPCG, Advance Authorization, PESO, CAPEXIL and EEPC RCMC, ICEGATE registration for freight forwarders. Invite enquiries."],
  ["Filing deadline reminder","Remind producers, importers and brand owners that the EPR annual return deadline is approaching and late filing attracts environmental compensation. Offer ARKCA's filing support."],
- ["Festive greeting + services","A short festive greeting to clients, thanking them for their trust, with a light reminder of our EPR and compliance services."]];
+ ["Festive greeting","A short festive greeting to clients, thanking them for their trust, with a light reminder of our EPR and compliance services."]];
 $("presets").innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-i="${i}">${p[0]}</button>`).join("");
 $("presets").onclick=e=>{const b=e.target.closest("[data-i]");if(b){$("brief").value=PRESETS[b.dataset.i][1];$("brief").focus()}};
-const QUICK=["Make it shorter","Make it more urgent","Add a ✅ checklist of benefits","Stronger call to action","More formal"];
+const QUICK=["Make it shorter","Make it more urgent","Stronger call to action","More formal","Fix grammar only"];
 $("quick").innerHTML=QUICK.map(q=>`<button class="chip">${q}</button>`).join("");
 $("quick").onclick=e=>{const b=e.target.closest("button");if(b)refine(b.textContent)};
 
@@ -242,44 +428,48 @@ const STYLE=`You write marketing campaign emails for ARKCA Corporate Solutions P
 House style (copy it): plain short paragraphs, key phrases in <b>bold</b>, an occasional bold one-line section heading, lists written as separate <p> lines starting with an emoji such as ✅ or 🚛 followed by a <b>bold label</b> and a dash, a punchy closing line in bold, then a call-to-action line. Indian business English.
 STRICT CONTENT RULE: write ONLY what the brief describes. Use only the facts, services, offers, numbers and points the brief gives, in the order it gives them, keeping its own wording where it is already good. Do not add any extra services, benefits, claims, sections, lists, urgency or background that the brief does not mention. If the brief is short, the email is short. Never invent prices, dates, deadlines, statistics or client names.
 Do NOT include a signature, phone number, email address, website, social links or "Regards" — a fixed footer with all contact details is appended automatically.
-Allowed HTML in body: <p>, <b>, <i>, <br>, <ul>, <li> only. No styles, no links.
+Allowed HTML in body: <p>, <b>, <i>, <br>, <ul>, <li> only. No styles, no links, no images.
 Reply with ONLY a JSON object: {"subject":"...","preheader":"...","body":"<p>...</p>..."}`;
 
-let sample=null,busy=false;
+let busy=false;
 const st=(t,err)=>{$("st").textContent=t;$("st").className="status"+(err?" err":"")};
-sample=async(prompt)=>{
-  const r=await fetch("/api/draft",{method:"POST",headers:{"Content-Type":"application/json","x-app-key":$("s_key").value},body:JSON.stringify({prompt})});
+async function callAI(prompt){
+  const r=await fetch("/api/draft",{method:"POST",headers:{"Content-Type":"application/json","x-app-key":key()},body:JSON.stringify({prompt})});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok){const e=new Error(j.error||"failed");e.code=r.status===401?"not_granted":r.status===429?"rate_limited":"error";throw e}
-  return j;
-};
-
-function parse(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("no json");return JSON.parse(t.slice(a,b+1))}
+  if(!r.ok){const e=new Error(j.error||"failed");e.code=r.status===401?"auth":r.status===429?"rate":"error";throw e}
+  return j.text||"";
+}
+function parse(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("The AI reply wasn't readable");return JSON.parse(t.slice(a,b+1))}
+const lock=on=>{["gen","refBtn","remake"].forEach(id=>$(id).disabled=on)};
 async function ask(prompt,label){
-  if(busy)return;busy=true;$("gen").disabled=$("refBtn").disabled=$("remake").disabled=true;st(label);
+  if(busy)return;busy=true;lock(true);st(label);
   try{
-    const r=await sample(prompt);
-    const j=parse(r.text);
+    const j=parse(await callAI(prompt));
     $("subj").value=j.subject||"";$("pre").value=j.preheader||"";$("body").innerHTML=clean(j.body||"");
-    $("refineCard").hidden=false;$("remake").hidden=false;st("Draft ready — edit it in the sheet, or click Remake for another version.");saveHist();
+    $("refineCard").hidden=false;$("remake").hidden=false;st("Draft ready — edit it in the preview, or Remake for another version.");saveHist();keep();
   }catch(e){
-    st(e&&e.code==="rate_limited"?"Gemini free limit reached — wait a minute and try again.":e&&e.code==="not_granted"?"Wrong or missing access password — set it in Footer settings.":"Couldn't draft that: "+(e&&e.message||"try again"),true);
-  }finally{busy=false;$("gen").disabled=$("refBtn").disabled=$("remake").disabled=false}
+    st(e.code==="rate"?"Gemini free limit reached — wait a minute and try again.":e.code==="auth"?"Wrong or missing access password — set it in Footer settings.":"Couldn't draft that: "+(e.message||"try again"),true);
+  }finally{busy=false;lock(false)}
 }
 function mk(extra){
   const brief=$("brief").value.trim();if(!brief){st("Describe the mail first.",true);$("brief").focus();return}
-  const g=$("greet").value;
+  const g=$("greet").value,tone=$("tone").value,len=$("len").value;
   ask(`${STYLE}
 
 Write a new campaign email.
 Brief: ${brief}
-${$("tone").value?`Tone: ${$("tone").value}.`:"Tone: follow the brief."} ${$("len").value?`Length: ${$("len").value}.`:"Length: only as long as the brief's content needs."} Refer to the sender as "${$("brand").value}".
+${tone?`Tone: ${tone}.`:"Tone: follow the brief."} ${len?`Length: ${len}.`:"Length: only as long as the brief's content needs."} Refer to the sender as "${$("brand").value}".
 ${g?`Start the body with the greeting "${g}" as its own paragraph.`:"No greeting line."}${extra||""}`,extra?"Remaking…":"Drafting…");
 }
 $("gen").onclick=()=>mk("");
 $("remake").onclick=()=>{
   const prev=clean($("body").innerHTML);
-  mk(prev?`\n\nThe user was NOT satisfied with this previous version, so write a clearly DIFFERENT version:\nPrevious subject: ${$("subj").value}\nPrevious body HTML: ${prev}\nKeep exactly the same points, facts and offers from the brief (nothing added, nothing dropped), but use a new subject line, a different opening, different sentence wording and a different arrangement of the paragraphs. Do not reuse the previous sentences.`:"");
+  mk(prev?`
+
+The user was NOT satisfied with this previous version, so write a clearly DIFFERENT version:
+Previous subject: ${$("subj").value}
+Previous body HTML: ${prev}
+Keep exactly the same points, facts and offers from the brief (nothing added, nothing dropped), but use a new subject line, a different opening, different sentence wording and a different arrangement of the paragraphs. Do not reuse the previous sentences.`:"");
 };
 function refine(change){
   if(!change)return;
@@ -296,28 +486,32 @@ Change only what this asks for and keep everything else as it is. Do not add new
 $("refBtn").onclick=()=>{refine($("ref").value.trim());$("ref").value=""};
 $("ref").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("refBtn").click()}});
 
-function saveHist(){const h=store.get("arkca_hist",[]);h.unshift({s:$("subj").value,p:$("pre").value,b:clean($("body").innerHTML),t:new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})});store.set("arkca_hist",h.slice(0,12));renderHist()}
+/* ---------- drafts: autosave + history ---------- */
+function saveHist(){const h=store.get("arkca_hist",[]);h.unshift({s:$("subj").value,p:$("pre").value,b:clean($("body").innerHTML),m:M.filter(x=>x.url),t:new Date().toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})});store.set("arkca_hist",h.slice(0,15));renderHist()}
 function renderHist(){const h=store.get("arkca_hist",[]);$("hist").innerHTML=h.length?h.map((d,i)=>`<li><button data-i="${i}">${esc(d.s||"Untitled")}<small>${esc(d.t)}</small></button></li>`).join(""):'<li class="hint">Drafts you make are kept here in this browser.</li>'}
-$("hist").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const d=store.get("arkca_hist",[])[b.dataset.i];if(!d)return;$("subj").value=d.s;$("pre").value=d.p;$("body").innerHTML=clean(d.b);$("refineCard").hidden=false;$("remake").hidden=false};
+$("hist").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const d=store.get("arkca_hist",[])[b.dataset.i];if(!d)return;
+  $("subj").value=d.s;$("pre").value=d.p;$("body").innerHTML=clean(d.b);if(d.m){M=d.m;saveM()}
+  $("refineCard").hidden=false;$("remake").hidden=false;closeD();keep();toast("Draft restored")};
 renderHist();
-const cur=store.get("arkca_cur",null);if(cur){$("subj").value=cur.s||"";$("pre").value=cur.p||"";$("body").innerHTML=clean(cur.b||"");if(cur.b){$("refineCard").hidden=false;$("remake").hidden=false}}
-let tm;const keep=()=>{clearTimeout(tm);tm=setTimeout(()=>store.set("arkca_cur",{s:$("subj").value,p:$("pre").value,b:$("body").innerHTML}),400)};
+const cur=store.get("arkca_cur",null);
+if(cur){$("subj").value=cur.s||"";$("pre").value=cur.p||"";$("body").innerHTML=clean(cur.b||"");if(cur.b){$("refineCard").hidden=false;$("remake").hidden=false}}
+let tm;function keep(){clearTimeout(tm);tm=setTimeout(()=>store.set("arkca_cur",{s:$("subj").value,p:$("pre").value,b:$("body").innerHTML}),400)}
 ["subj","pre","body"].forEach(id=>$(id).addEventListener("input",keep));
-const keepObs=new MutationObserver(keep);keepObs.observe($("body"),{childList:true,subtree:true});
 
-const cp=t=>{$("cpSt").textContent=t;setTimeout(()=>$("cpSt").textContent="",2500)};
-const need=()=>{if(!clean($("body").innerHTML).trim()){cp("Nothing to copy yet.");return false}return true};
-$("cpHtml").onclick=async()=>{if(!need())return;try{await navigator.clipboard.writeText(fullEmail());cp("Email HTML copied.")}catch(e){cp("Copy was blocked by the browser.")}};
-$("cpRich").onclick=async()=>{if(!need())return;const h=fullEmail();try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([h],{type:"text/html"}),"text/plain":new Blob([$("body").innerText],{type:"text/plain"})})]);cp("Copied — paste into a new mail.")}catch(e){try{await navigator.clipboard.writeText(h);cp("Copied as HTML text.")}catch(_){cp("Copy was blocked by the browser.")}}};
-$("cpSubj").onclick=async()=>{try{await navigator.clipboard.writeText($("subj").value);cp("Subject copied.")}catch(e){cp("Copy was blocked.")}};
+/* ---------- copy / download ---------- */
+const need=()=>{if(!clean($("body").innerHTML).trim()){toast("Nothing to copy yet");return false}if(M.some(m=>m.up!=null)){toast("Wait for the upload to finish");return false}return true};
+$("cpHtml").onclick=async()=>{if(!need())return;try{await navigator.clipboard.writeText(fullEmail());toast("Email HTML copied")}catch(e){toast("Copy was blocked by the browser")}};
+$("cpRich").onclick=async()=>{if(!need())return;const h=fullEmail();try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([h],{type:"text/html"}),"text/plain":new Blob([$("body").innerText],{type:"text/plain"})})]);toast("Copied — paste into a new mail")}catch(e){try{await navigator.clipboard.writeText(h);toast("Copied as HTML text")}catch(_){toast("Copy was blocked by the browser")}}};
+$("cpSubj").onclick=async()=>{try{await navigator.clipboard.writeText($("subj").value);toast("Subject copied")}catch(e){toast("Copy was blocked")}};
+$("dl").onclick=()=>{if(!need())return;const name=($("subj").value||"arkca-campaign").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").slice(0,60)||"arkca-campaign";
+  const u=URL.createObjectURL(new Blob([fullEmail()],{type:"text/html"})),a=document.createElement("a");a.href=u;a.download=name+".html";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 
-{
-  const save=(blob,filename)=>{const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
-  $("dl").hidden=false;$("dlBanner").hidden=false;
-  const name=()=>($("subj").value||"arkca-campaign").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").slice(0,60)||"arkca-campaign";
-  $("dl").onclick=()=>{if(!need())return;save(new Blob([fullEmail()],{type:"text/html"}),name()+".html");cp("Downloaded.")};
-  $("dlBanner").onclick=()=>{const a=document.createElement("a");a.href="/banner.jpg";a.download="arkca-services-banner.jpg";a.click()};
-}
+/* ---------- drawer ---------- */
+function openD(p){$("pSet").hidden=p!=="pSet";$("pHist").hidden=p!=="pHist";$("dTitle").textContent=p==="pSet"?"Footer settings":"Recent drafts";$("drawer").hidden=false;$("scrim").hidden=false;$("dClose").focus()}
+function closeD(){$("drawer").hidden=true;$("scrim").hidden=true}
+document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openD(b.dataset.open));
+$("dClose").onclick=closeD;$("scrim").onclick=closeD;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("drawer").hidden)closeD()});
 }
 </script>
 </body>
