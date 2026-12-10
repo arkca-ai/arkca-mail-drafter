@@ -28,6 +28,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--green);outline-offs
 .tbtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;min-height:42px;font-weight:500;font-size:14px}
 .tbtn:hover{border-color:var(--green)}
 .tbtn svg{width:18px;height:18px}
+.cnt{font-style:normal;background:var(--soft);color:var(--pri);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}
 @media(max-width:620px){.top small,.tbtn span{display:none}}
 
 /* layout + cards */
@@ -64,6 +65,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--green);outline:none;b
   <div class="mark">AC</div>
   <div><h1>Campaign Mail Drafter</h1><small>ARKCA Corporate Solutions Pvt Ltd</small></div>
   <div class="sp"></div>
+  <button class="tbtn" data-open="pTpl" aria-label="Saved templates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Templates</span><em class="cnt" id="tplCount">0</em></button>
   <button class="tbtn" data-open="pHist" aria-label="Recent drafts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Recent drafts</span></button>
   <button class="tbtn" data-open="pSet" aria-label="Footer settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Footer settings</span></button>
 </header>
@@ -159,7 +161,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--green);outline:none;b
 <section class="prev">
   <div class="win">
     <div class="meta">
-      <div class="from"><b>ARKCA CORPORATE SOLUTIONS</b> · preview</div>
+      <div class="from"><b>ARKCA CORPORATE SOLUTIONS</b> · preview<span id="tplTag"></span></div>
       <input id="subj" class="subj" placeholder="Subject line" aria-label="Subject">
       <input id="pre" class="pre" placeholder="Preheader — the short line shown after the subject in the inbox" aria-label="Preheader">
     </div>
@@ -174,6 +176,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--green);outline:none;b
       <button class="btn" id="cpHtml">Copy email HTML</button>
       <button class="ghost" id="cpRich">Copy for Gmail/Outlook</button>
       <button class="ghost" id="cpSubj">Copy subject</button>
+      <button class="ghost" id="saveTpl">★ Save as template</button>
       <span class="sp"></span>
       <button class="ghost" id="dl">Download .html</button>
     </div>
@@ -196,6 +199,18 @@ textarea:focus,input:focus,select:focus{border-color:var(--green);outline:none;b
 .hist button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px;min-height:52px}
 .hist button:hover{background:var(--soft)}
 .hist small{color:var(--mute);display:block;font-size:12.5px}
+.tpl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.tpl li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--field)}
+.tpl b{display:block;font-size:14.5px}
+.tpl .sub{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl .row{display:flex;gap:8px;margin-top:10px;align-items:center}
+.tpl .row small{margin-left:auto;color:var(--mute);font-size:12px;white-space:nowrap}
+.tpl button{min-height:36px;padding:6px 12px;font-size:13px}
+.tpl .del.sure{border-color:var(--err);color:var(--err)}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;z-index:51;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal h2{font-size:18px}
+#mScrim{z-index:50}
+#tplTag{color:var(--pri);font-weight:600}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 </style>
 <div class="scrim" id="scrim" hidden></div>
@@ -223,10 +238,27 @@ textarea:focus,input:focus,select:focus{border-color:var(--green);outline:none;b
     <input id="s_key" type="password" autocomplete="current-password">
     <div class="actions"><button class="ghost" id="resetSet">Restore defaults</button></div>
   </div>
+  <div class="in" id="pTpl" hidden>
+    <p class="hint" id="tplInfo">Named templates are saved in your Vercel storage, so they're the same on every computer.</p>
+    <input id="tplSearch" placeholder="Search templates" aria-label="Search templates" style="margin-top:10px">
+    <ul class="tpl" id="tplList"></ul>
+  </div>
   <div class="in" id="pHist" hidden>
     <ul class="hist" id="hist"></ul>
   </div>
 </aside>
+<div class="scrim" id="mScrim" hidden></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <h2 id="mTitle">Save as template</h2>
+  <label for="tplName">Template name</label>
+  <input id="tplName" placeholder="e.g. EPR credits – Dec 2026" maxlength="120">
+  <p class="hint">Saves the subject, preheader, mail text and images/videos. The footer is always added fresh.</p>
+  <div class="actions">
+    <button class="btn" id="tplSaveNew">Save</button>
+    <button class="ghost" id="tplUpdate" hidden>Update existing</button>
+    <button class="ghost" id="tplCancel">Cancel</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -446,6 +478,7 @@ async function ask(prompt,label){
   try{
     const j=parse(await callAI(prompt));
     $("subj").value=j.subject||"";$("pre").value=j.preheader||"";$("body").innerHTML=clean(j.body||"");
+    if(!/Revising/.test(label)){curTpl=null;tagTpl()}
     $("refineCard").hidden=false;$("remake").hidden=false;st("Draft ready — edit it in the preview, or Remake for another version.");saveHist();keep();
   }catch(e){
     st(e.code==="rate"?"Gemini free limit reached — wait a minute and try again.":e.code==="auth"?"Wrong or missing access password — set it in Footer settings.":"Couldn't draft that: "+(e.message||"try again"),true);
@@ -493,9 +526,11 @@ $("hist").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const d=
   $("subj").value=d.s;$("pre").value=d.p;$("body").innerHTML=clean(d.b);if(d.m){M=d.m;saveM()}
   $("refineCard").hidden=false;$("remake").hidden=false;closeD();keep();toast("Draft restored")};
 renderHist();
+let curTpl=null;
 const cur=store.get("arkca_cur",null);
+if(cur&&cur.tid)curTpl={id:cur.tid,name:cur.tn};
 if(cur){$("subj").value=cur.s||"";$("pre").value=cur.p||"";$("body").innerHTML=clean(cur.b||"");if(cur.b){$("refineCard").hidden=false;$("remake").hidden=false}}
-let tm;function keep(){clearTimeout(tm);tm=setTimeout(()=>store.set("arkca_cur",{s:$("subj").value,p:$("pre").value,b:$("body").innerHTML}),400)}
+let tm;function keep(){clearTimeout(tm);tm=setTimeout(()=>store.set("arkca_cur",{s:$("subj").value,p:$("pre").value,b:$("body").innerHTML,tid:curTpl&&curTpl.id,tn:curTpl&&curTpl.name}),400)}
 ["subj","pre","body"].forEach(id=>$(id).addEventListener("input",keep));
 
 /* ---------- copy / download ---------- */
@@ -506,8 +541,64 @@ $("cpSubj").onclick=async()=>{try{await navigator.clipboard.writeText($("subj").
 $("dl").onclick=()=>{if(!need())return;const name=($("subj").value||"arkca-campaign").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-").slice(0,60)||"arkca-campaign";
   const u=URL.createObjectURL(new Blob([fullEmail()],{type:"text/html"})),a=document.createElement("a");a.href=u;a.download=name+".html";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)};
 
+/* ---------- named templates ---------- */
+let TPL=[];
+const tagTpl=()=>{$("tplTag").textContent=curTpl?" · template: "+curTpl.name:""};
+async function api(method,url,data){
+  const r=await fetch(url,{method,headers:{"Content-Type":"application/json","x-app-key":key()},body:data?JSON.stringify(data):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===401?"Wrong or missing access password (Footer settings)":j.error||"Template storage error");
+  return j;
+}
+async function loadTpl(){
+  $("tplList").innerHTML='<li class="hint">Loading…</li>';
+  try{TPL=(await api("GET","/api/templates")).templates||[];renderTpl()}
+  catch(e){$("tplList").innerHTML=`<li class="hint">${esc(e.message)}</li>`}
+}
+function renderTpl(){
+  $("tplCount").textContent=TPL.length;
+  const q=$("tplSearch").value.trim().toLowerCase();
+  const list=TPL.filter(t=>!q||(t.name+" "+t.subject).toLowerCase().includes(q));
+  $("tplList").innerHTML=list.length?list.map(t=>`<li data-id="${esc(t.id)}"><b>${esc(t.name)}</b><div class="sub">${esc(t.subject||"No subject")}</div>
+    <div class="row"><button class="btn" data-act="open">Open</button><button class="ghost del" data-act="del">Delete</button>
+    <small>${esc(new Date(t.savedAt).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}))}</small></div></li>`).join("")
+    :`<li class="hint">${TPL.length?"No template matches that search.":"No saved templates yet. Draft a mail, then click ★ Save as template."}</li>`;
+}
+$("tplSearch").addEventListener("input",renderTpl);
+$("tplList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const id=b.closest("li").dataset.id;const t=TPL.find(x=>x.id===id);if(!t)return;
+  if(b.dataset.act==="open"){
+    $("subj").value=t.subject||"";$("pre").value=t.preheader||"";$("body").innerHTML=clean(t.body||"");M=(t.media||[]).filter(m=>m.url);saveM();
+    curTpl={id:t.id,name:t.name};tagTpl();$("refineCard").hidden=false;$("remake").hidden=false;keep();closeD();toast("Opened “"+t.name+"”");
+  }else if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Confirm delete";setTimeout(()=>{b.classList.remove("sure");b.textContent="Delete"},3500)}
+  else{try{await api("DELETE","/api/templates?id="+encodeURIComponent(id));TPL=TPL.filter(x=>x.id!==id);if(curTpl&&curTpl.id===id){curTpl=null;tagTpl();keep()}renderTpl();toast("Template deleted")}catch(err){toast(err.message)}}
+});
+function openModal(){
+  if(!clean($("body").innerHTML).trim()){toast("Draft a mail first");return}
+  $("tplName").value=curTpl?curTpl.name:($("subj").value||"");
+  $("tplUpdate").hidden=!curTpl;if(curTpl)$("tplUpdate").textContent="Update “"+curTpl.name+"”";
+  $("modal").hidden=false;$("mScrim").hidden=false;$("tplName").focus();$("tplName").select();
+}
+const closeModal=()=>{$("modal").hidden=true;$("mScrim").hidden=true};
+async function saveTpl(asNew){
+  const name=$("tplName").value.trim();if(!name){$("tplName").focus();toast("Give the template a name");return}
+  if(M.some(m=>m.up!=null)){toast("Wait for the upload to finish");return}
+  ["tplSaveNew","tplUpdate"].forEach(i=>$(i).disabled=true);
+  try{
+    const {template:t}=await api("POST","/api/templates",{id:asNew?undefined:curTpl&&curTpl.id,name,subject:$("subj").value,preheader:$("pre").value,body:clean($("body").innerHTML),media:M.filter(m=>m.url)});
+    TPL=[t,...TPL.filter(x=>x.id!==t.id)];renderTpl();curTpl={id:t.id,name:t.name};tagTpl();keep();closeModal();toast("Saved as “"+t.name+"”");
+  }catch(e){toast(e.message)}finally{["tplSaveNew","tplUpdate"].forEach(i=>$(i).disabled=false)}
+}
+$("saveTpl").onclick=openModal;
+$("tplSaveNew").onclick=()=>saveTpl(true);
+$("tplUpdate").onclick=()=>saveTpl(false);
+$("tplCancel").onclick=closeModal;$("mScrim").onclick=closeModal;
+$("tplName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();saveTpl(!curTpl)}if(e.key==="Escape")closeModal()});
+tagTpl();
+api("GET","/api/templates").then(j=>{TPL=j.templates||[];renderTpl()}).catch(()=>{});
+
 /* ---------- drawer ---------- */
-function openD(p){$("pSet").hidden=p!=="pSet";$("pHist").hidden=p!=="pHist";$("dTitle").textContent=p==="pSet"?"Footer settings":"Recent drafts";$("drawer").hidden=false;$("scrim").hidden=false;$("dClose").focus()}
+function openD(p){["pSet","pHist","pTpl"].forEach(x=>$(x).hidden=x!==p);$("dTitle").textContent={pSet:"Footer settings",pHist:"Recent drafts",pTpl:"Saved templates"}[p];if(p==="pTpl")loadTpl();$("drawer").hidden=false;$("scrim").hidden=false;$("dClose").focus()}
 function closeD(){$("drawer").hidden=true;$("scrim").hidden=true}
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openD(b.dataset.open));
 $("dClose").onclick=closeD;$("scrim").onclick=closeD;
